@@ -1,54 +1,73 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="primary">#FF8B5CF6</color>
-    <color name="primary_variant">#FF7C3AED</color>
+    <!-- ============ 品牌主色：彩色液态玻璃（Liquid Glass） ============ -->
+    <!-- 主色仍是紫色系（保持 v2.x 识别度），但饱和度与亮度按玻璃材质重调 -->
+    <color name="primary">#FFA78BFA</color>
+    <color name="primary_variant">#FF8B5CF6</color>
     <color name="on_primary">#FFFFFFFF</color>
-    <color name="secondary">#FF06B6D4</color>
-    <color name="secondary_variant">#FF0891B2</color>
+    <color name="secondary">#FF38BDF8</color>
+    <color name="secondary_variant">#FF06B6D4</color>
     <color name="on_secondary">#FF000000</color>
 
-    <!-- 深色底 + 微妙色阶：不靠边框，靠表面层级区分 -->
-    <color name="background">#FF0A0A12</color>
-    <color name="surface">#FF15151F</color>
-    <color name="surface_variant">#FF1F1F2E</color>
-    <color name="on_surface">#FFF0F0F0</color>
-    <color name="on_surface_variant">#FFA0A0B8</color>
-    <color name="error">#FFCF6679</color>
+    <!-- 液态玻璃四色光谱：紫 → 粉 → 青 → 蓝（按钮/图标/光斑） -->
+    <color name="glass_violet">#FFA855F7</color>
+    <color name="glass_pink">#FFEC4899</color>
+    <color name="glass_cyan">#FF22D3EE</color>
+    <color name="glass_blue">#FF3B82F6</color>
+    <color name="glass_amber">#FFFBBF24</color>
+    <color name="glass_mint">#FF34D399</color>
+
+    <!-- ============ 深色底 + 玻璃表面层级 ============ -->
+    <!-- 底色不用纯黑：偏蓝紫的深色才能让半透明玻璃层透出彩色 -->
+    <color name="background">#FF07070F</color>
+    <color name="surface">#FF12121E</color>
+    <color name="surface_variant">#FF1C1C2C</color>
+    <color name="on_surface">#FFF5F5FA</color>
+    <color name="on_surface_variant">#FFA5A5C0</color>
+    <color name="error">#FFFF6B81</color>
     <color name="divider">#22FFFFFF</color>
     <color name="divider_soft">#14FFFFFF</color>
-    <color name="on_surface_dim">#E6F0F0F0</color>
+    <color name="on_surface_dim">#E6F5F5FA</color>
 
-    <!-- 胶囊 Tab（选中填充 = primary 16% 透明） -->
+    <!-- 玻璃材质：填充 / 高光 / 描边（亮度递进） -->
+    <color name="glass_fill">#1AFFFFFF</color>
+    <color name="glass_fill_strong">#26FFFFFF</color>
+    <color name="glass_fill_subtle">#0DFFFFFF</color>
+    <color name="glass_stroke_top">#55FFFFFF</color>
+    <color name="glass_stroke_bottom">#0AFFFFFF</color>
+    <color name="glass_highlight">#33FFFFFF</color>
+
+    <!-- 胶囊 Tab（选中填充 = 彩色玻璃，已由 drawable 渐变承担） -->
     <color name="tab_pill">#298B5CF6</color>
 
-    <!-- Player -->
+    <!-- ============ Player ============ -->
     <color name="player_background">#FF000000</color>
     <color name="player_controls_bg">#B3000000</color>
-    <color name="player_seekbar_progress">#FF8B5CF6</color>
-    <color name="player_seekbar_buffered">#338B5CF6</color>
-    <color name="player_seekbar_thumb">#FFA78BFA</color>
-    <color name="gesture_indicator_bg">#E615151F</color>
-    <color name="speed_indicator_bg">#E61F1F2E</color>
-    <color name="card_stroke">#10FFFFFF</color>
-    <color name="card_ripple">#1A8B5CF6</color>
+    <color name="player_seekbar_progress">#FFA78BFA</color>
+    <color name="player_seekbar_buffered">#33A78BFA</color>
+    <color name="player_seekbar_thumb">#FFC4B5FD</color>
+    <color name="gesture_indicator_bg">#E6151522</color>
+    <color name="speed_indicator_bg">#E61F1F30</color>
+    <color name="card_stroke">#1AFFFFFF</color>
+    <color name="card_ripple">#26A78BFA</color>
     <color name="center_play_bg">#66000000</color>
 
     <!-- Seek HUD -->
-    <color name="seek_delta_forward">#FF06B6D4</color>
-    <color name="seek_delta_backward">#FFF97316</color>
+    <color name="seek_delta_forward">#FF22D3EE</color>
+    <color name="seek_delta_backward">#FFFB923C</color>
 
-    <!-- Emby -->
+    <!-- ============ Emby ============ -->
     <color name="favorite_active">#FFFF5A7A</color>
-    <color name="poster_placeholder">#FF1F1F2E</color>
+    <color name="poster_placeholder">#FF1C1C2C</color>
     <color name="scrim_top">#CC000000</color>
-    <color name="scrim_bottom">#E60A0A12</color>
+    <color name="scrim_bottom">#E607070F</color>
 
-    <!-- Icons -->
-    <color name="icon_tint">#FFB0B0B0</color>
-    <color name="icon_tint_active">#FF8B5CF6</color>
+    <!-- ============ Icons ============ -->
+    <color name="icon_tint">#FFB5B5CC</color>
+    <color name="icon_tint_active">#FFA78BFA</color>
 
-    <!-- Badge -->
-    <color name="badge_bg">#338B5CF6</color>
-    <color name="badge_text">#FFA78BFA</color>
+    <!-- ============ Badge ============ -->
+    <color name="badge_bg">#33A78BFA</color>
+    <color name="badge_text">#FFC4B5FD</color>
     <color name="subtitle_bg">#99000000</color>
 </resources>

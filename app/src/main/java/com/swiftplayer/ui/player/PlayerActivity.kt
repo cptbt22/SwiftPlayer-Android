@@ -30,7 +30,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import com.swiftplayer.R
 import com.swiftplayer.data.emby.EmbyPlaybackSync
 import com.swiftplayer.data.local.PlaybackHistory
-import com.swiftplayer.data.model.SmbServer
+import com.swiftplayer.data.subtitle.ThunderSubtitleRepository
 import com.swiftplayer.databinding.ActivityPlayerBinding
 import com.swiftplayer.player.AudioCaptureService
 import com.swiftplayer.player.GestureOverlayView
@@ -63,14 +63,8 @@ class PlayerActivity : AppCompatActivity() {
         const val EXTRA_EMBY_PLAY_SESSION_ID = "extra_emby_play_session_id"
         const val EXTRA_EMBY_MEDIA_SOURCE_ID = "extra_emby_media_source_id"
         const val EXTRA_RESUME_POSITION = "extra_resume_position"
-        const val EXTRA_SMB_ADDRESS = "extra_smb_address"
-        const val EXTRA_SMB_SHARE = "extra_smb_share"
-        const val EXTRA_SMB_USERNAME = "extra_smb_username"
-        const val EXTRA_SMB_PASSWORD = "extra_smb_password"
-        const val EXTRA_SMB_DOMAIN = "extra_smb_domain"
 
         const val SOURCE_LOCAL = "local"
-        const val SOURCE_SMB = "smb"
         const val SOURCE_EMBY = "emby"
 
         private const val THUMB_DEBOUNCE_MS = 80L
@@ -85,6 +79,8 @@ class PlayerActivity : AppCompatActivity() {
     private lateinit var settingsHelper: PlayerSettingsHelper
     private lateinit var controlsController: PlayerControlsController
     private lateinit var controlsRoot: View
+    /** v2.6.0：迅雷字幕库（CID 精确匹配 + 片名搜索） */
+    private val subtitleRepository by lazy { ThunderSubtitleRepository(applicationContext) }
     private var exoPlayer: ExoPlayer? = null
 
     /** 屏幕方向模式（v2.5.2）：AUTO 跟随视频比例，可循环切换并持久化 */
@@ -103,7 +99,6 @@ class PlayerActivity : AppCompatActivity() {
     private var resumePosition = 0L
     private var hasResumed = false
     private var embySync: EmbyPlaybackSync? = null
-    private var smbServer: SmbServer? = null
     private var seekPendingForUi = false
     private var thumbGeneration = 0
 
@@ -269,7 +264,7 @@ class PlayerActivity : AppCompatActivity() {
                         handler.removeCallbacks(hideBufferingRunnable)
                         showBuffering(false)
                         binding.gestureOverlay.durationMs = exoPlayer?.duration ?: 0L
-                        // 仅本地流可低延迟抽取缩略图；SMB/Emby 不做阻塞式抽帧
+                        // 仅本地流可低延迟抽取缩略图；Emby 网络流不做阻塞式抽帧
                         if (currentSourceType == SOURCE_LOCAL) {
                             currentUri?.let { thumbnailExtractor.setDataSource(it) }
                         }
@@ -355,6 +350,10 @@ class PlayerActivity : AppCompatActivity() {
 
                 override fun onSubtitle() {
                     showSubtitleDialog()
+                }
+
+                override fun onSubtitleSearch() {
+                    showSubtitleSearchDialog()
                 }
 
                 override fun onAudioTrack() {
@@ -569,7 +568,6 @@ class PlayerActivity : AppCompatActivity() {
     }
 
     private fun sourceLabel(): String = when (currentSourceType) {
-        SOURCE_SMB -> "局域网 · SMB"
         SOURCE_EMBY -> "Emby"
         else -> "本地"
     }
@@ -682,25 +680,176 @@ class PlayerActivity : AppCompatActivity() {
     private fun showSubtitleDialog() {
         val player = exoPlayer ?: return
         val tracks = subtitleHelper.getSubtitleTracks(player)
-        val items = mutableListOf("关闭字幕", "语音转字幕 (日语)")
+        val items = mutableListOf("关闭字幕", "搜索字幕（迅雷字幕库）", "语音转字幕 (日语)")
         tracks.forEach { items.add(it.label) }
 
         android.app.AlertDialog.Builder(this)
             .setTitle("字幕")
             .setItems(items.toTypedArray()) { _, which ->
-                when {
-                    which == 0 -> {
+                when (which) {
+                    0 -> {
                         subtitleHelper.selectSubtitleTrack(player, null)
                         stopSpeechSubtitle()
                     }
-                    which == 1 -> toggleSpeechSubtitle()
+                    1 -> showSubtitleSearchDialog()
+                    2 -> toggleSpeechSubtitle()
                     else -> {
                         stopSpeechSubtitle()
-                        subtitleHelper.selectSubtitleTrack(player, tracks[which - 2])
+                        subtitleHelper.selectSubtitleTrack(player, tracks[which - 3])
                     }
                 }
             }
             .show()
+    }
+
+    // ---- 字幕搜索（v2.6.0，迅雷字幕库） ----
+
+    /**
+     * 字幕搜索对话框。
+     * 搜索策略：
+     * 1. 本地文件 → 先按 CID 精确匹配（最准）；
+     * 2. Emby 流 → 用 Range 读三段字节算 CID；失败则退回片名搜索；
+     * 3. 片名搜索始终执行一遍，作为兜底与补充。
+     * 结果合并去重，CID 命中项排最前。
+     */
+    private fun showSubtitleSearchDialog() {
+        val dialogBinding = com.swiftplayer.databinding.DialogSubtitleSearchBinding.inflate(layoutInflater)
+        val resultAdapter = SubtitleResultAdapter { candidate -> downloadAndApplySubtitle(candidate) }
+        dialogBinding.rvSubtitleResults.layoutManager =
+            androidx.recyclerview.widget.LinearLayoutManager(this)
+        dialogBinding.rvSubtitleResults.adapter = resultAdapter
+
+        val dialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.subtitle_search_title)
+            .setView(dialogBinding.root)
+            .setPositiveButton(R.string.subtitle_search_action, null)
+            .setNegativeButton(R.string.cancel, null)
+            .create()
+
+        // 预填清洗后的片名
+        dialogBinding.etSubtitleQuery.setText(subtitleRepository.cleanTitle(currentTitle))
+
+        fun runSearch() {
+            val query = dialogBinding.etSubtitleQuery.text?.toString()?.trim().orEmpty()
+            if (query.isEmpty()) return
+            performSubtitleSearch(query, dialogBinding, resultAdapter)
+        }
+
+        dialog.setOnShowListener {
+            dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener { runSearch() }
+        }
+        dialogBinding.etSubtitleQuery.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH) {
+                runSearch()
+                true
+            } else {
+                false
+            }
+        }
+        dialog.show()
+
+        // 打开即自动搜一次，省一次点击
+        if (dialogBinding.etSubtitleQuery.text?.toString()?.isNotBlank() == true) {
+            runSearch()
+        }
+    }
+
+    private fun performSubtitleSearch(
+        query: String,
+        dialogBinding: com.swiftplayer.databinding.DialogSubtitleSearchBinding,
+        adapter: SubtitleResultAdapter
+    ) {
+        dialogBinding.pbSubtitleSearch.visibility = View.VISIBLE
+        dialogBinding.tvSubtitleStatus.visibility = View.VISIBLE
+        dialogBinding.tvSubtitleStatus.text = getString(R.string.subtitle_search_searching)
+        dialogBinding.rvSubtitleResults.visibility = View.GONE
+
+        scope.launch {
+            val uri = currentUri
+            val localFile = uri?.let { subtitleRepository.localFileOf(it) }
+
+            // CID 匹配：本地文件直接读，Emby 流走 Range
+            val cidResult = when {
+                localFile != null -> subtitleRepository.searchByLocalFile(localFile)
+                uri != null && (uri.scheme == "http" || uri.scheme == "https") ->
+                    subtitleRepository.searchByHttpStream(uri.toString())
+                else -> Result.success(emptyList())
+            }
+            val nameResult = subtitleRepository.searchByName(query)
+
+            if (isDestroyed) return@launch
+
+            val cidList = cidResult.getOrDefault(emptyList())
+            val nameList = nameResult.getOrDefault(emptyList())
+            val merged = LinkedHashMap<String, com.swiftplayer.data.subtitle.SubtitleCandidate>()
+            cidList.forEach { merged[it.url] = it }
+            nameList.forEach { if (!merged.containsKey(it.url)) merged[it.url] = it }
+            val results = merged.values.toList()
+
+            dialogBinding.pbSubtitleSearch.visibility = View.GONE
+            adapter.submitList(results)
+
+            val error = cidResult.exceptionOrNull() ?: nameResult.exceptionOrNull()
+            when {
+                results.isNotEmpty() -> {
+                    dialogBinding.rvSubtitleResults.visibility = View.VISIBLE
+                    dialogBinding.tvSubtitleStatus.text = if (cidList.isEmpty()) {
+                        getString(R.string.subtitle_search_no_cid)
+                    } else {
+                        "共 ${results.size} 条，文件精确匹配 ${cidList.size} 条"
+                    }
+                }
+                error != null -> {
+                    dialogBinding.tvSubtitleStatus.text =
+                        getString(R.string.subtitle_search_failed, error.message ?: "网络错误")
+                }
+                else -> {
+                    dialogBinding.tvSubtitleStatus.text = getString(R.string.subtitle_search_empty)
+                }
+            }
+        }
+    }
+
+    /** 下载选中字幕并 side-load 进当前播放（不打断播放位置） */
+    private fun downloadAndApplySubtitle(candidate: com.swiftplayer.data.subtitle.SubtitleCandidate) {
+        val progress = android.app.ProgressDialog(this).apply {
+            setMessage(getString(R.string.subtitle_search_downloading))
+            setCancelable(false)
+            show()
+        }
+        scope.launch {
+            val result = subtitleRepository.download(candidate)
+            if (isDestroyed) {
+                progress.dismiss()
+                return@launch
+            }
+            progress.dismiss()
+            result.onSuccess { file ->
+                val mime = when (candidate.format.lowercase()) {
+                    "ass", "ssa" -> MimeTypes.TEXT_SSA
+                    else -> MimeTypes.APPLICATION_SUBRIP
+                }
+                val config = MediaItem.SubtitleConfiguration.Builder(Uri.fromFile(file))
+                    .setMimeType(mime)
+                    .setLanguage("chi")
+                    .setLabel(candidate.name)
+                    .setSelectionFlags(C.SELECTION_FLAG_DEFAULT)
+                    .build()
+                playerEngine.addSubtitle(config)
+                stopSpeechSubtitle()
+                Toast.makeText(
+                    this@PlayerActivity,
+                    getString(R.string.subtitle_search_applied, candidate.name),
+                    Toast.LENGTH_SHORT
+                ).show()
+            }.onFailure { e ->
+                Toast.makeText(
+                    this@PlayerActivity,
+                    getString(R.string.subtitle_search_failed, e.message ?: "下载失败"),
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        }
     }
 
     private fun showAudioTrackDialog() {
@@ -764,22 +913,6 @@ class PlayerActivity : AppCompatActivity() {
         controlsController.setTitle(currentTitle)
         controlsController.setSourceLabel(sourceLabel())
 
-        if (currentSourceType == SOURCE_SMB) {
-            val address = intent.getStringExtra(EXTRA_SMB_ADDRESS).orEmpty()
-            val share = intent.getStringExtra(EXTRA_SMB_SHARE).orEmpty()
-            smbServer = SmbServer(
-                name = share.ifEmpty { address },
-                address = address,
-                shareName = share,
-                username = intent.getStringExtra(EXTRA_SMB_USERNAME).orEmpty(),
-                password = intent.getStringExtra(EXTRA_SMB_PASSWORD).orEmpty(),
-                domain = intent.getStringExtra(EXTRA_SMB_DOMAIN).orEmpty()
-            )
-            playerEngine.setSmbServer(smbServer)
-        } else {
-            playerEngine.setSmbServer(null)
-        }
-
         if (currentSourceType == SOURCE_EMBY) {
             val baseUrl = intent.getStringExtra(EXTRA_EMBY_BASE_URL).orEmpty()
             val token = intent.getStringExtra(EXTRA_EMBY_TOKEN).orEmpty()
@@ -811,8 +944,6 @@ class PlayerActivity : AppCompatActivity() {
             } else {
                 playerEngine.play(uri, currentTitle)
             }
-        } else if (currentSourceType == SOURCE_SMB) {
-            playerEngine.play(uri, currentTitle)
         } else {
             val subtitles = subtitleHelper.findExternalSubtitles(uri)
             if (subtitles.isNotEmpty()) {

@@ -1,26 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView
+<!-- 视频条目：液态玻璃卡片 + 视频帧缩略图预览 + 玻璃时长角标 -->
+<FrameLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginHorizontal="16dp"
-    android:layout_marginVertical="6dp"
-    app:cardBackgroundColor="@color/surface"
-    app:cardCornerRadius="16dp"
-    app:cardElevation="0dp"
-    app:rippleColor="@color/card_ripple">
+    android:layout_marginVertical="7dp"
+    android:background="@drawable/bg_glass_card"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="?attr/selectableItemBackground">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:padding="10dp"
+        android:padding="11dp"
         android:gravity="center_vertical">
 
         <FrameLayout
-            android:layout_width="136dp"
-            android:layout_height="77dp">
+            android:layout_width="148dp"
+            android:layout_height="84dp">
 
             <com.google.android.material.imageview.ShapeableImageView
                 android:id="@+id/thumbnail"
@@ -29,29 +30,39 @@
                 android:scaleType="centerCrop"
                 android:background="@drawable/bg_thumb_placeholder"
                 android:contentDescription="@null"
-                app:shapeAppearanceOverlay="@style/RoundedCorner10" />
+                app:shapeAppearanceOverlay="@style/RoundedCorner14" />
 
-            <LinearLayout
+            <!-- 底部渐变压暗，保证时长角标可读 -->
+            <View
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="34dp"
                 android:layout_gravity="bottom"
-                android:gravity="end"
+                android:background="@drawable/bg_thumb_scrim" />
+
+            <!-- 播放中/预览指示：半透明玻璃三角 -->
+            <ImageView
+                android:id="@+id/playBadge"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:layout_gravity="center"
+                android:alpha="0.85"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_play_circle"
+                app:tint="#E6FFFFFF" />
+
+            <TextView
+                android:id="@+id/durationOverlay"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|end"
+                android:layout_margin="6dp"
+                android:textColor="#F2FFFFFF"
+                android:textSize="11sp"
+                android:fontFamily="sans-serif-medium"
+                android:background="@drawable/bg_duration_badge"
                 android:paddingHorizontal="6dp"
-                android:paddingVertical="4dp">
-
-                <TextView
-                    android:id="@+id/durationOverlay"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textColor="#E0FFFFFF"
-                    android:textSize="11sp"
-                    android:fontFamily="sans-serif-medium"
-                    android:background="@drawable/bg_duration_badge"
-                    android:paddingHorizontal="5dp"
-                    android:paddingVertical="1dp"
-                    android:visibility="gone" />
-
-            </LinearLayout>
+                android:paddingVertical="2dp"
+                android:visibility="gone" />
 
         </FrameLayout>
 
@@ -59,7 +70,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:layout_marginStart="12dp"
+            android:layout_marginStart="13dp"
             android:orientation="vertical">
 
             <TextView
@@ -76,7 +87,7 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
+                android:layout_marginTop="7dp"
                 android:orientation="horizontal"
                 android:gravity="center_vertical">
 
@@ -109,8 +120,8 @@
                     android:textColor="@color/badge_text"
                     android:textSize="10sp"
                     android:fontFamily="sans-serif-medium"
-                    android:background="@color/badge_bg"
-                    android:paddingHorizontal="6dp"
+                    android:background="@drawable/bg_glass_row"
+                    android:paddingHorizontal="7dp"
                     android:paddingVertical="2dp" />
 
             </LinearLayout>
@@ -119,15 +130,15 @@
                 android:id="@+id/path"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="5dp"
                 android:ellipsize="start"
                 android:maxLines="1"
                 android:textColor="@color/on_surface_variant"
                 android:textSize="11sp"
-                android:alpha="0.5" />
+                android:alpha="0.55" />
 
         </LinearLayout>
 
     </LinearLayout>
 
-</com.google.android.material.card.MaterialCardView>
+</FrameLayout>

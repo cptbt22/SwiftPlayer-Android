@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 液态玻璃卡片：外层渐变描边（顶亮底暗，模拟光源在左上）+ 内层半透明玻璃填充 -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 外层：1dp 渐变描边，上亮下暗 -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:startColor="@color/glass_stroke_top"
+                android:centerColor="#22FFFFFF"
+                android:endColor="@color/glass_stroke_bottom"
+                android:type="linear" />
+            <corners android:radius="22dp" />
+        </shape>
+    </item>
+
+    <!-- 内层：玻璃填充，自上而下由亮到暗，形成「厚度」 -->
+    <item
+        android:bottom="1dp"
+        android:left="1dp"
+        android:right="1dp"
+        android:top="1dp">
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:startColor="@color/glass_fill_strong"
+                android:centerColor="@color/glass_fill"
+                android:endColor="@color/glass_fill_subtle"
+                android:type="linear" />
+            <corners android:radius="21dp" />
+        </shape>
+    </item>
+
+</layer-list>

@@ -1,38 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 相似影片条目：玻璃描边海报 -->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="110dp"
+    android:layout_width="118dp"
     android:layout_height="wrap_content"
     android:layout_marginEnd="12dp"
     android:orientation="vertical">
 
-    <com.google.android.material.card.MaterialCardView
-        android:layout_width="110dp"
-        android:layout_height="165dp"
-        android:clipToOutline="true"
-        app:cardBackgroundColor="@color/poster_placeholder"
-        app:cardCornerRadius="10dp"
-        app:cardElevation="0dp">
+    <FrameLayout
+        android:layout_width="118dp"
+        android:layout_height="177dp"
+        android:background="@drawable/bg_glass_card"
+        android:padding="4dp">
 
-        <ImageView
+        <com.google.android.material.imageview.ShapeableImageView
             android:id="@+id/similarPoster"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:background="@color/poster_placeholder"
+            android:background="@drawable/bg_thumb_placeholder"
             android:contentDescription="@null"
-            android:scaleType="centerCrop" />
+            android:scaleType="centerCrop"
+            app:shapeAppearanceOverlay="@style/RoundedCorner12" />
 
-    </com.google.android.material.card.MaterialCardView>
+    </FrameLayout>
 
     <TextView
         android:id="@+id/similarTitle"
-        android:layout_width="110dp"
+        android:layout_width="118dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
+        android:layout_marginTop="7dp"
         android:ellipsize="end"
         android:maxLines="1"
         android:textColor="@color/on_surface"
-        android:textSize="12sp" />
+        android:textSize="12sp"
+        android:fontFamily="sans-serif-medium" />
 
 </LinearLayout>

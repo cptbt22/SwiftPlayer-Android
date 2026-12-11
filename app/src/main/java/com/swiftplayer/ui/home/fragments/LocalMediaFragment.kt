@@ -218,6 +218,8 @@ class LocalMediaFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        // 释放缩略图内存缓存与解码协程（v2.6.0）
+        if (::browseAdapter.isInitialized) browseAdapter.release()
         _binding = null
     }
 }

@@ -4,7 +4,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background">
+    android:background="@drawable/bg_aurora">
 
     <FrameLayout
         android:layout_width="match_parent"
@@ -31,10 +31,10 @@
             <LinearLayout
                 android:id="@+id/searchRow"
                 android:layout_width="match_parent"
-                android:layout_height="44dp"
+                android:layout_height="46dp"
                 android:layout_marginHorizontal="16dp"
                 android:layout_marginTop="8dp"
-                android:background="@drawable/bg_emby_row"
+                android:background="@drawable/bg_glass_row"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center_vertical"
@@ -46,7 +46,7 @@
                     android:layout_height="20dp"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_search"
-                    app:tint="@color/on_surface_variant" />
+                    app:tint="@color/glass_cyan" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -59,18 +59,16 @@
             </LinearLayout>
 
             <!-- 播放历史 / 继续观看入口（v2.5.2，可在设置中关闭） -->
-            <com.google.android.material.card.MaterialCardView
+            <FrameLayout
                 android:id="@+id/historyRow"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="16dp"
                 android:layout_marginTop="10dp"
+                android:background="@drawable/bg_glass_card"
                 android:clickable="true"
                 android:focusable="true"
-                app:cardBackgroundColor="@color/surface"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp"
-                app:rippleColor="@color/card_ripple">
+                android:foreground="?attr/selectableItemBackground">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -79,12 +77,20 @@
                     android:orientation="horizontal"
                     android:padding="16dp">
 
-                    <ImageView
-                        android:layout_width="28dp"
-                        android:layout_height="28dp"
-                        android:contentDescription="@null"
-                        android:src="@drawable/ic_play_circle"
-                        app:tint="@color/primary" />
+                    <FrameLayout
+                        android:layout_width="42dp"
+                        android:layout_height="42dp"
+                        android:background="@drawable/bg_glass_icon">
+
+                        <ImageView
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_play_circle"
+                            app:tint="@color/glass_pink" />
+
+                    </FrameLayout>
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -118,28 +124,26 @@
                     <ImageView
                         android:layout_width="20dp"
                         android:layout_height="20dp"
-                        android:alpha="0.25"
+                        android:alpha="0.3"
                         android:contentDescription="@null"
                         android:src="@drawable/ic_chevron_right"
                         app:tint="@color/on_surface_variant" />
 
                 </LinearLayout>
 
-            </com.google.android.material.card.MaterialCardView>
+            </FrameLayout>
 
             <!-- 我的收藏入口（固定 view） -->
-            <com.google.android.material.card.MaterialCardView
+            <FrameLayout
                 android:id="@+id/favoritesRow"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="16dp"
                 android:layout_marginTop="10dp"
+                android:background="@drawable/bg_glass_card"
                 android:clickable="true"
                 android:focusable="true"
-                app:cardBackgroundColor="@color/surface"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp"
-                app:rippleColor="@color/card_ripple">
+                android:foreground="?attr/selectableItemBackground">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -148,12 +152,20 @@
                     android:orientation="horizontal"
                     android:padding="16dp">
 
-                    <ImageView
-                        android:layout_width="28dp"
-                        android:layout_height="28dp"
-                        android:contentDescription="@null"
-                        android:src="@drawable/ic_favorite"
-                        app:tint="@color/favorite_active" />
+                    <FrameLayout
+                        android:layout_width="42dp"
+                        android:layout_height="42dp"
+                        android:background="@drawable/bg_glass_icon">
+
+                        <ImageView
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_favorite"
+                            app:tint="@color/favorite_active" />
+
+                    </FrameLayout>
 
                     <TextView
                         android:layout_width="0dp"
@@ -170,28 +182,26 @@
                     <ImageView
                         android:layout_width="20dp"
                         android:layout_height="20dp"
-                        android:alpha="0.25"
+                        android:alpha="0.3"
                         android:contentDescription="@null"
                         android:src="@drawable/ic_chevron_right"
                         app:tint="@color/on_surface_variant" />
 
                 </LinearLayout>
 
-            </com.google.android.material.card.MaterialCardView>
+            </FrameLayout>
 
             <!-- 演员/人物入口（v2.5.0） -->
-            <com.google.android.material.card.MaterialCardView
+            <FrameLayout
                 android:id="@+id/peopleRow"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="16dp"
                 android:layout_marginTop="10dp"
+                android:background="@drawable/bg_glass_card"
                 android:clickable="true"
                 android:focusable="true"
-                app:cardBackgroundColor="@color/surface"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp"
-                app:rippleColor="@color/card_ripple">
+                android:foreground="?attr/selectableItemBackground">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -200,12 +210,20 @@
                     android:orientation="horizontal"
                     android:padding="16dp">
 
-                    <ImageView
-                        android:layout_width="28dp"
-                        android:layout_height="28dp"
-                        android:contentDescription="@null"
-                        android:src="@drawable/ic_person"
-                        app:tint="@color/secondary" />
+                    <FrameLayout
+                        android:layout_width="42dp"
+                        android:layout_height="42dp"
+                        android:background="@drawable/bg_glass_icon">
+
+                        <ImageView
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_person"
+                            app:tint="@color/glass_violet" />
+
+                    </FrameLayout>
 
                     <TextView
                         android:layout_width="0dp"
@@ -222,28 +240,26 @@
                     <ImageView
                         android:layout_width="20dp"
                         android:layout_height="20dp"
-                        android:alpha="0.25"
+                        android:alpha="0.3"
                         android:contentDescription="@null"
                         android:src="@drawable/ic_chevron_right"
                         app:tint="@color/on_surface_variant" />
 
                 </LinearLayout>
 
-            </com.google.android.material.card.MaterialCardView>
+            </FrameLayout>
 
             <!-- 标签入口（v2.5.0） -->
-            <com.google.android.material.card.MaterialCardView
+            <FrameLayout
                 android:id="@+id/tagsRow"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="16dp"
                 android:layout_marginTop="10dp"
+                android:background="@drawable/bg_glass_card"
                 android:clickable="true"
                 android:focusable="true"
-                app:cardBackgroundColor="@color/surface"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp"
-                app:rippleColor="@color/card_ripple">
+                android:foreground="?attr/selectableItemBackground">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -252,12 +268,20 @@
                     android:orientation="horizontal"
                     android:padding="16dp">
 
-                    <ImageView
-                        android:layout_width="28dp"
-                        android:layout_height="28dp"
-                        android:contentDescription="@null"
-                        android:src="@drawable/ic_tag"
-                        app:tint="@color/primary" />
+                    <FrameLayout
+                        android:layout_width="42dp"
+                        android:layout_height="42dp"
+                        android:background="@drawable/bg_glass_icon">
+
+                        <ImageView
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_tag"
+                            app:tint="@color/glass_cyan" />
+
+                    </FrameLayout>
 
                     <TextView
                         android:layout_width="0dp"
@@ -274,14 +298,14 @@
                     <ImageView
                         android:layout_width="20dp"
                         android:layout_height="20dp"
-                        android:alpha="0.25"
+                        android:alpha="0.3"
                         android:contentDescription="@null"
                         android:src="@drawable/ic_chevron_right"
                         app:tint="@color/on_surface_variant" />
 
                 </LinearLayout>
 
-            </com.google.android.material.card.MaterialCardView>
+            </FrameLayout>
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/libraryRecycler"
@@ -305,23 +329,23 @@
             android:paddingBottom="12dp"
             android:visibility="gone" />
 
-        <!-- 海报墙顶部标题条（从演员/标签进入时显示，v2.5.0） -->
+        <!-- 海报墙顶部标题条（从演员/标签/详情进入时显示） -->
         <LinearLayout
             android:id="@+id/posterHeader"
             android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:background="@drawable/bg_home_header"
+            android:layout_height="56dp"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingHorizontal="6dp"
+            android:paddingHorizontal="12dp"
             android:visibility="gone">
 
             <ImageButton
                 android:id="@+id/posterBack"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:background="@drawable/bg_glass_circle"
                 android:contentDescription="@string/back"
+                android:padding="10dp"
                 android:scaleType="centerInside"
                 android:src="@drawable/ic_arrow_back"
                 app:tint="@color/on_surface" />
@@ -330,7 +354,7 @@
                 android:id="@+id/posterTitle"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
+                android:layout_marginStart="10dp"
                 android:layout_weight="1"
                 android:ellipsize="end"
                 android:fontFamily="sans-serif-medium"
@@ -340,7 +364,7 @@
 
         </LinearLayout>
 
-        <!-- 演员浏览（v2.5.0）：返回 + 搜索框 + 头像网格 -->
+        <!-- 演员浏览：返回 + 搜索框 + 头像网格 -->
         <LinearLayout
             android:id="@+id/peopleContainer"
             android:layout_width="match_parent"
@@ -350,18 +374,18 @@
 
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:background="@drawable/bg_home_header"
+                android:layout_height="56dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:paddingHorizontal="6dp">
+                android:paddingHorizontal="12dp">
 
                 <ImageButton
                     android:id="@+id/peopleBack"
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:background="@drawable/bg_glass_circle"
                     android:contentDescription="@string/back"
+                    android:padding="10dp"
                     android:scaleType="centerInside"
                     android:src="@drawable/ic_arrow_back"
                     app:tint="@color/on_surface" />
@@ -369,16 +393,15 @@
                 <EditText
                     android:id="@+id/personSearch"
                     android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
+                    android:layout_height="42dp"
+                    android:layout_marginStart="10dp"
                     android:layout_weight="1"
-                    android:background="@drawable/bg_emby_row"
+                    android:background="@drawable/bg_glass_row"
                     android:hint="@string/emby_people_search_hint"
                     android:imeOptions="actionSearch"
                     android:inputType="text"
                     android:maxLines="1"
                     android:paddingHorizontal="14dp"
-                    android:paddingVertical="9dp"
                     android:textColor="@color/on_surface"
                     android:textColorHint="@color/on_surface_variant"
                     android:textSize="13sp" />
@@ -397,7 +420,7 @@
 
         </LinearLayout>
 
-        <!-- 标签浏览（v2.5.0）：返回 + 标题 + 标签列表 -->
+        <!-- 标签浏览：返回 + 标题 + 标签列表 -->
         <LinearLayout
             android:id="@+id/tagContainer"
             android:layout_width="match_parent"
@@ -407,18 +430,18 @@
 
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:background="@drawable/bg_home_header"
+                android:layout_height="56dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:paddingHorizontal="6dp">
+                android:paddingHorizontal="12dp">
 
                 <ImageButton
                     android:id="@+id/tagBack"
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:background="@drawable/bg_glass_circle"
                     android:contentDescription="@string/back"
+                    android:padding="10dp"
                     android:scaleType="centerInside"
                     android:src="@drawable/ic_arrow_back"
                     app:tint="@color/on_surface" />
@@ -426,7 +449,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
+                    android:layout_marginStart="10dp"
                     android:fontFamily="sans-serif-medium"
                     android:text="@string/emby_tags"
                     android:textColor="@color/on_surface"
@@ -476,31 +499,48 @@
                         android:layout_gravity="top"
                         android:background="@drawable/bg_detail_scrim" />
 
+                    <!-- 底部渐隐到背景色，衔接下方内容 -->
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="96dp"
+                        android:layout_gravity="bottom"
+                        android:layout_marginTop="120dp"
+                        android:background="@drawable/bg_detail_scrim_bottom" />
+
                     <ImageButton
                         android:id="@+id/detailBack"
-                        android:layout_width="44dp"
-                        android:layout_height="44dp"
+                        android:layout_width="42dp"
+                        android:layout_height="42dp"
                         android:layout_gravity="top|start"
                         android:layout_margin="12dp"
-                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:background="@drawable/bg_glass_circle"
                         android:contentDescription="@string/emby_detail_back"
+                        android:padding="10dp"
                         android:scaleType="centerInside"
                         android:src="@drawable/ic_arrow_back"
                         app:tint="@color/on_surface" />
 
-                    <!-- 独立海报：不再被文字或渐变遮住，保留完整构图 -->
-                    <com.google.android.material.imageview.ShapeableImageView
-                        android:id="@+id/detailPoster"
-                        android:layout_width="116dp"
-                        android:layout_height="174dp"
+                    <!-- 独立海报：玻璃描边 -->
+                    <FrameLayout
+                        android:layout_width="124dp"
+                        android:layout_height="182dp"
                         android:layout_gravity="bottom|start"
-                        android:layout_marginStart="20dp"
+                        android:layout_marginStart="18dp"
                         android:layout_marginBottom="4dp"
-                        android:background="@drawable/bg_thumb_placeholder"
-                        android:contentDescription="@null"
-                        android:elevation="4dp"
-                        android:scaleType="centerCrop"
-                        app:shapeAppearanceOverlay="@style/RoundedCorner14" />
+                        android:background="@drawable/bg_glass_card"
+                        android:elevation="6dp"
+                        android:padding="4dp">
+
+                        <com.google.android.material.imageview.ShapeableImageView
+                            android:id="@+id/detailPoster"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:background="@drawable/bg_thumb_placeholder"
+                            android:contentDescription="@null"
+                            android:scaleType="centerCrop"
+                            app:shapeAppearanceOverlay="@style/RoundedCorner12" />
+
+                    </FrameLayout>
 
                 </FrameLayout>
 
@@ -535,8 +575,9 @@
                             android:layout_width="44dp"
                             android:layout_height="44dp"
                             android:layout_marginStart="8dp"
-                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:background="@drawable/bg_glass_circle"
                             android:contentDescription="@string/emby_favorite"
+                            android:padding="11dp"
                             android:scaleType="centerInside"
                             android:src="@drawable/ic_favorite_border"
                             app:tint="@color/on_surface_variant" />
@@ -556,7 +597,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
-                        android:background="@drawable/bg_emby_row"
+                        android:background="@drawable/bg_glass_row"
                         android:gravity="center_vertical"
                         android:orientation="vertical"
                         android:padding="12dp"
@@ -577,45 +618,60 @@
                             android:layout_height="3dp"
                             android:layout_marginTop="8dp"
                             android:max="100"
-                            android:progressBackgroundTint="#338B5CF6"
-                            android:progressTint="@color/primary" />
+                            android:progressBackgroundTint="#33A78BFA"
+                            android:progressTint="@color/glass_pink" />
 
                     </LinearLayout>
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnDetailPlay"
+                    <!-- 主按钮：彩色液态玻璃（点击落在 TextView 上，父容器不拦截） -->
+                    <FrameLayout
                         android:layout_width="match_parent"
-                        android:layout_height="48dp"
+                        android:layout_height="50dp"
                         android:layout_marginTop="16dp"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"
-                        android:text="@string/emby_play"
-                        android:textColor="@color/on_primary"
-                        android:textSize="15sp"
-                        app:backgroundTint="@color/primary"
-                        app:cornerRadius="12dp"
-                        app:icon="@drawable/ic_play_arrow"
-                        app:iconTint="@color/on_primary"
-                        app:iconGravity="textStart"
-                        app:iconPadding="8dp" />
+                        android:background="@drawable/bg_glass_button">
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnDetailDelete"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        <TextView
+                            android:id="@+id/btnDetailPlay"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:foreground="?attr/selectableItemBackground"
+                            android:gravity="center"
+                            android:text="@string/emby_play"
+                            android:textColor="@android:color/white"
+                            android:textSize="15sp"
+                            android:fontFamily="sans-serif-medium"
+                            android:drawablePadding="8dp"
+                            app:drawableStartCompat="@drawable/ic_play_arrow"
+                            android:drawableTint="@android:color/white" />
+
+                    </FrameLayout>
+
+                    <!-- 删除：玻璃描边危险按钮 -->
+                    <FrameLayout
                         android:layout_width="match_parent"
                         android:layout_height="48dp"
                         android:layout_marginTop="10dp"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"
-                        android:text="@string/emby_delete_item_title"
-                        android:textColor="@color/error"
-                        android:textSize="14sp"
-                        app:cornerRadius="12dp"
-                        app:icon="@drawable/ic_delete_outline"
-                        app:iconTint="@color/error"
-                        app:iconGravity="textStart"
-                        app:iconPadding="8dp"
-                        app:strokeColor="@color/error" />
+                        android:background="@drawable/bg_glass_row">
+
+                        <TextView
+                            android:id="@+id/btnDetailDelete"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:foreground="?attr/selectableItemBackground"
+                            android:gravity="center"
+                            android:text="@string/emby_delete_item_title"
+                            android:textColor="@color/error"
+                            android:textSize="14sp"
+                            android:fontFamily="sans-serif-medium"
+                            android:drawablePadding="8dp"
+                            app:drawableStartCompat="@drawable/ic_delete_outline"
+                            android:drawableTint="@color/error" />
+
+                    </FrameLayout>
 
                     <TextView
                         android:id="@+id/detailOverview"
@@ -628,6 +684,53 @@
 
                 </LinearLayout>
 
+                <!-- 演员（v2.6.0）：横向列表，点击进入该演员的全部影片 -->
+                <LinearLayout
+                    android:id="@+id/castSection"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingTop="4dp"
+                    android:paddingBottom="8dp"
+                    android:visibility="gone">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="16dp"
+                        android:paddingBottom="12dp">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:fontFamily="sans-serif-medium"
+                            android:text="@string/emby_cast"
+                            android:textColor="@color/on_surface"
+                            android:textSize="16sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/emby_cast_hint"
+                            android:textColor="@color/on_surface_variant"
+                            android:textSize="11sp" />
+
+                    </LinearLayout>
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/castRecycler"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:clipToPadding="false"
+                        android:orientation="horizontal"
+                        android:paddingStart="16dp"
+                        android:paddingEnd="16dp" />
+
+                </LinearLayout>
+
                 <!-- 相似影片（横向） -->
                 <LinearLayout
                     android:id="@+id/similarSection"
@@ -635,23 +738,23 @@
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
                     android:paddingTop="8dp"
-                    android:paddingBottom="24dp"
+                    android:paddingBottom="28dp"
                     android:visibility="gone">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="16dp"
-                        android:layout_marginBottom="10dp"
+                        android:layout_marginBottom="12dp"
                         android:fontFamily="sans-serif-medium"
                         android:text="@string/emby_similar"
                         android:textColor="@color/on_surface"
-                        android:textSize="15sp" />
+                        android:textSize="16sp" />
 
                     <androidx.recyclerview.widget.RecyclerView
                         android:id="@+id/similarRecycler"
                         android:layout_width="match_parent"
-                        android:layout_height="206dp"
+                        android:layout_height="212dp"
                         android:clipToPadding="false"
                         android:orientation="horizontal"
                         android:paddingStart="16dp"
@@ -676,8 +779,7 @@
             <ImageView
                 android:layout_width="72dp"
                 android:layout_height="72dp"
-                android:alpha="0.3"
-                android:contentDescription="@null"
+                android:alpha="0.35"
                 android:src="@drawable/ic_emby"
                 app:tint="@color/on_surface_variant" />
 
@@ -718,8 +820,8 @@
         android:layout_margin="16dp"
         android:contentDescription="@string/emby_add_server"
         android:src="@drawable/ic_add"
-        app:backgroundTint="@color/primary"
-        app:elevation="6dp"
+        app:backgroundTint="@color/glass_violet"
+        app:elevation="8dp"
         app:fabSize="normal"
         app:tint="@android:color/white" />
 

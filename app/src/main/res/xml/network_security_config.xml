@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
-    <!-- 允许局域网明文通信（SMB/NAS） -->
+    <!-- 允许明文通信：Emby 局域网地址与迅雷字幕接口（http://subtitle.kankan.xunlei.com:8000）均为明文 -->
     <base-config cleartextTrafficPermitted="true">
         <trust-anchors>
             <certificates src="system" />

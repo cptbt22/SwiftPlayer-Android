@@ -21,6 +21,7 @@ import com.swiftplayer.R
 import com.swiftplayer.data.emby.EmbyApi
 import com.swiftplayer.data.emby.EmbyAuthManager
 import com.swiftplayer.data.emby.EmbyItem
+import com.swiftplayer.data.emby.EmbyPerson
 import com.swiftplayer.data.emby.EmbyRepository
 import com.swiftplayer.data.emby.EmbyServer
 import com.swiftplayer.data.emby.EmbySubtitleStream
@@ -30,6 +31,7 @@ import com.swiftplayer.databinding.DialogAddEmbyServerBinding
 import com.swiftplayer.databinding.DialogEmbySearchBinding
 import com.swiftplayer.databinding.FragmentEmbyBinding
 import com.swiftplayer.data.emby.EmbyTag
+import com.swiftplayer.ui.components.EmbyCastAdapter
 import com.swiftplayer.ui.components.EmbyPersonAdapter
 import com.swiftplayer.ui.components.EmbyPosterAdapter
 import com.swiftplayer.ui.components.EmbyServerAdapter
@@ -59,6 +61,7 @@ class EmbyFragment : Fragment() {
     private lateinit var similarAdapter: EmbySimilarAdapter
     private lateinit var personAdapter: EmbyPersonAdapter
     private lateinit var tagAdapter: EmbyTagAdapter
+    private lateinit var castAdapter: EmbyCastAdapter
 
     private var currentServer: EmbyServer? = null
     private var currentDetailItem: EmbyItem? = null
@@ -69,11 +72,64 @@ class EmbyFragment : Fragment() {
     private var favoriteInProgress = false
     private var refreshDetailOnResume = false
 
-    /** 海报墙的来源，决定返回时的回退目标（v2.5.0 演员/标签入口） */
-    private enum class PostersOrigin { LIBRARIES, PEOPLE, TAGS }
+    /** 海报墙的来源，决定标题条与空态文案（v2.5.0 演员/标签入口；v2.6.0 增加详情页演员） */
+    private enum class PostersOrigin { LIBRARIES, PEOPLE, TAGS, CAST }
     private var postersFrom = PostersOrigin.LIBRARIES
 
     private enum class State { SERVERS, LIBRARIES, POSTERS, DETAIL, PEOPLE, TAGS }
+
+    /**
+     * v2.6.0 导航返回栈。
+     * 旧实现靠 [postersFrom] 推断返回目标；详情页新增「演员作品墙」后会出现
+     * 详情 → 演员墙 → 详情 的死循环。改为每次前进都压入当前快照，返回时原样弹出。
+     */
+    private data class NavEntry(
+        val state: State,
+        val postersFrom: PostersOrigin,
+        val items: List<EmbyItem>,
+        val posterTitle: String,
+        val detailItem: EmbyItem?
+    )
+
+    private val navStack = ArrayDeque<NavEntry>()
+
+    /** 当前界面快照（前进前压栈用） */
+    private fun snapshot(): NavEntry = NavEntry(
+        state = currentState,
+        postersFrom = postersFrom,
+        items = lastItems,
+        posterTitle = binding.posterTitle.text?.toString().orEmpty(),
+        detailItem = currentDetailItem
+    )
+
+    private fun pushCurrent() {
+        navStack.addLast(snapshot())
+        while (navStack.size > 24) navStack.removeFirst()
+    }
+
+    /** 恢复到某个快照：列表 / 标题 / 详情条目一并还原 */
+    private fun restore(entry: NavEntry) {
+        currentState = entry.state
+        postersFrom = entry.postersFrom
+        lastItems = entry.items
+        currentDetailItem = entry.detailItem
+        binding.posterTitle.text = entry.posterTitle
+        applyState()
+        when (entry.state) {
+            State.POSTERS -> {
+                posterAdapter.submitList(entry.items)
+                if (entry.items.isEmpty()) showEmpty(R.string.emby_no_items)
+            }
+            State.DETAIL -> Unit // 详情控件内容仍保留，无需重拉
+            State.LIBRARIES -> {
+                viewAdapter.submitList(lastViews)
+                if (lastViews.isEmpty()) showEmpty(R.string.emby_no_items)
+            }
+            State.PEOPLE -> personAdapter.submitList(lastPeople)
+            State.TAGS -> Unit
+            State.SERVERS -> Unit
+        }
+    }
 
     companion object {
         private const val GRID_COLUMNS = 3
@@ -140,6 +196,10 @@ class EmbyFragment : Fragment() {
             urlBuilder = { person -> personAvatarUrl(person) }
         )
         tagAdapter = EmbyTagAdapter { tag -> loadTagItems(tag) }
+        castAdapter = EmbyCastAdapter(
+            onClick = { person -> loadCastItems(person) },
+            urlBuilder = { person -> castAvatarUrl(person) }
+        )
 
         binding.serverRecycler.layoutManager = LinearLayoutManager(context)
         binding.serverRecycler.adapter = serverAdapter
@@ -159,6 +219,10 @@ class EmbyFragment : Fragment() {
         binding.similarRecycler.layoutManager =
             LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false)
         binding.similarRecycler.adapter = similarAdapter
+
+        binding.castRecycler.layoutManager =
+            LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false)
+        binding.castRecycler.adapter = castAdapter
 
         binding.detailBack.setOnClickListener { navigateUp() }
         binding.btnDetailPlay.setOnClickListener { playCurrentDetail() }
@@ -202,6 +266,11 @@ class EmbyFragment : Fragment() {
         EmbyApi.buildImageUrl(repository.cachedBaseUrl(s), person.posterPath(200), s.accessToken)
     }
 
+    /** 详情页演员头像 URL（v2.6.0）：直接用影片 People 字段里的 personId + imageTag */
+    private fun castAvatarUrl(person: EmbyPerson): String? = currentServer?.let { s ->
+        EmbyApi.personImageUrl(repository.cachedBaseUrl(s), person, s.accessToken, 200)
+    }
+
     /** 海报图 URL 构造（供海报墙与相似影片复用） */
     private fun posterUrl(item: EmbyItem): String? = currentServer?.let { s ->
         EmbyApi.buildImageUrl(repository.cachedBaseUrl(s), item.posterPath(300), s.accessToken)
@@ -233,6 +302,7 @@ class EmbyFragment : Fragment() {
 
     private fun loadServers() {
         val servers = authManager.getServers()
+        navStack.clear()
         currentState = State.SERVERS
         applyState()
         serverAdapter.submitList(servers)
@@ -268,6 +338,7 @@ class EmbyFragment : Fragment() {
 
     private fun loadItems(view: EmbyView) {
         val server = currentServer ?: return
+        pushCurrent()
         showLoading()
         lifecycleScope.launch {
             val result = repository.items(server, view.id)
@@ -282,6 +353,7 @@ class EmbyFragment : Fragment() {
                 if (items.isEmpty()) showEmpty(R.string.emby_no_items)
             }.onFailure { e ->
                 hideLoading()
+                navStack.removeLastOrNull()
                 toast(e.message ?: getString(R.string.emby_err_invalid))
             }
         }
@@ -297,6 +369,7 @@ class EmbyFragment : Fragment() {
     /** 播放历史：服务器侧 IsResumable 过滤（已开始未看完），最近播放优先 */
     private fun loadHistory() {
         val server = currentServer ?: return
+        pushCurrent()
         showLoading()
         lifecycleScope.launch {
             val result = repository.resumable(server)
@@ -311,6 +384,7 @@ class EmbyFragment : Fragment() {
                 if (list.isEmpty()) showEmpty(R.string.emby_history_empty)
             }.onFailure { e ->
                 hideLoading()
+                navStack.removeLastOrNull()
                 toast(e.message ?: getString(R.string.emby_err_invalid))
             }
         }
@@ -318,6 +392,10 @@ class EmbyFragment : Fragment() {
 
     private fun openDetail(item: EmbyItem) {
         val server = currentServer ?: return
+        // 已在详情态时（onResume 刷新进度、相似影片跳转）不压栈，
+        // 否则返回会回到「同一个详情」，形成死循环。
+        val shouldPush = currentState != State.DETAIL
+        if (shouldPush) pushCurrent()
         showLoading()
         lifecycleScope.launch {
             val result = repository.detail(server, item.id)
@@ -325,6 +403,7 @@ class EmbyFragment : Fragment() {
             result.onSuccess { detail -> showDetail(server, detail) }
                 .onFailure { e ->
                     hideLoading()
+                    if (shouldPush) navStack.removeLastOrNull()
                     toast(e.message ?: getString(R.string.emby_err_invalid))
                 }
         }
@@ -351,6 +430,56 @@ class EmbyFragment : Fragment() {
         similarAdapter.submitList(emptyList())
         binding.similarSection.visibility = View.GONE
         loadSimilar(server, item)
+
+        // 演员区（v2.6.0）：直接用详情返回的 People，无需额外请求
+        renderCast(server, item)
+    }
+
+    /**
+     * 渲染详情页演员区（v2.6.0）。
+     * 只展示 Type=Actor 的人物（导演/编剧等幕后不进演员区）；无演员时整段隐藏。
+     */
+    private fun renderCast(server: EmbyServer, item: EmbyItem) {
+        val actors = item.people.filter { p ->
+            // 刮削器通常写 Type=Actor；缺失时按角色名兜底（无 Type 且有 Role 的多半是演员）
+            p.type.equals("Actor", ignoreCase = true) ||
+                (p.type.isBlank() && p.role.isNotBlank())
+        }
+        if (actors.isEmpty()) {
+            castAdapter.submitList(emptyList())
+            binding.castSection.visibility = View.GONE
+            return
+        }
+        binding.castSection.visibility = View.VISIBLE
+        castAdapter.submitList(actors)
+    }
+
+    /**
+     * 从详情页演员进入该演员的全部影片（v2.6.0）。
+     * 与 [loadPersonItems] 同一数据源（服务端 PersonIds 过滤）；返回靠 [navStack] 回到详情。
+     */
+    private fun loadCastItems(person: EmbyPerson) {
+        val server = currentServer ?: return
+        pushCurrent()
+        showLoading()
+        lifecycleScope.launch {
+            val result = repository.itemsByPerson(server, person.id)
+            if (!isAdded || _binding == null) return@launch
+            result.onSuccess { items ->
+                hideLoading()
+                lastItems = items
+                postersFrom = PostersOrigin.CAST
+                currentState = State.POSTERS
+                binding.posterTitle.text = person.name
+                applyState()
+                posterAdapter.submitList(items)
+                if (items.isEmpty()) showEmpty(R.string.emby_person_no_items)
+            }.onFailure { e ->
+                hideLoading()
+                navStack.removeLastOrNull()
+                toast(e.message ?: getString(R.string.emby_err_invalid))
+            }
+        }
     }
 
     private fun updateResumeState(item: EmbyItem) {
@@ -445,6 +574,7 @@ class EmbyFragment : Fragment() {
     /** 收藏夹列表 → 海报墙态 */
     private fun loadFavorites() {
         val server = currentServer ?: return
+        pushCurrent()
         showLoading()
         lifecycleScope.launch {
             val result = repository.favorites(server)
@@ -459,6 +589,7 @@ class EmbyFragment : Fragment() {
                 if (list.isEmpty()) showEmpty(R.string.emby_favorites_empty)
             }.onFailure { e ->
                 hideLoading()
+                navStack.removeLastOrNull()
                 toast(e.message ?: getString(R.string.emby_err_invalid))
             }
         }
@@ -469,6 +600,7 @@ class EmbyFragment : Fragment() {
     /** 演员网格：从全库影片 People 聚合（只显示现有影片中有头像的人物），输入框本地过滤 */
     private fun loadPeople() {
         val server = currentServer ?: return
+        pushCurrent()
         showLoading()
         lifecycleScope.launch {
             val result = repository.itemsWithTags(server)
@@ -483,6 +615,7 @@ class EmbyFragment : Fragment() {
                 if (lastPeople.isEmpty()) showEmpty(R.string.emby_people_empty)
             }.onFailure { e ->
                 hideLoading()
+                navStack.removeLastOrNull()
                 toast(e.message ?: getString(R.string.emby_err_invalid))
             }
         }
@@ -491,6 +624,7 @@ class EmbyFragment : Fragment() {
     /** 某演员的影片 → 海报墙（标题条显示人物名） */
     private fun loadPersonItems(person: EmbyItem) {
         val server = currentServer ?: return
+        pushCurrent()
         showLoading()
         lifecycleScope.launch {
             val result = repository.itemsByPerson(server, person.id)
@@ -506,6 +640,7 @@ class EmbyFragment : Fragment() {
                 if (items.isEmpty()) showEmpty(R.string.emby_person_no_items)
             }.onFailure { e ->
                 hideLoading()
+                navStack.removeLastOrNull()
                 toast(e.message ?: getString(R.string.emby_err_invalid))
             }
         }
@@ -514,6 +649,7 @@ class EmbyFragment : Fragment() {
     /** 类型清单：全库一次拉取 + Genres 优先聚合（空则回退 Tags），按影片数降序 */
     private fun loadTags() {
         val server = currentServer ?: return
+        pushCurrent()
         showLoading()
         lifecycleScope.launch {
             val result = repository.itemsWithTags(server)
@@ -527,6 +663,7 @@ class EmbyFragment : Fragment() {
                 if (categories.isEmpty()) showEmpty(R.string.emby_tags_empty)
             }.onFailure { e ->
                 hideLoading()
+                navStack.removeLastOrNull()
                 toast(e.message ?: getString(R.string.emby_err_invalid))
             }
         }
@@ -538,6 +675,7 @@ class EmbyFragment : Fragment() {
         if (cached == null) {
             // 缓存缺失（进程回收等）：回源一次再过滤
             val server = currentServer ?: return
+            pushCurrent()
             showLoading()
             lifecycleScope.launch {
                 val result = repository.itemsWithTags(server)
@@ -547,11 +685,13 @@ class EmbyFragment : Fragment() {
                     showTagItems(filterByCategory(items, tag.name), tag.name)
                 }.onFailure { e ->
                     hideLoading()
+                    navStack.removeLastOrNull()
                     toast(e.message ?: getString(R.string.emby_err_invalid))
                 }
             }
             return
         }
+        pushCurrent()
         showTagItems(filterByCategory(cached, tag.name), tag.name)
     }
 
@@ -625,6 +765,7 @@ class EmbyFragment : Fragment() {
 
     private fun doSearch(query: String) {
         val server = currentServer ?: return
+        pushCurrent()
         showLoading()
         lifecycleScope.launch {
             val result = repository.search(server, query)
@@ -632,6 +773,7 @@ class EmbyFragment : Fragment() {
             result.onSuccess { list ->
                 hideLoading()
                 if (list.isEmpty()) {
+                    navStack.removeLastOrNull()
                     toast(getString(R.string.emby_search_empty))
                 } else {
                     lastItems = list
@@ -642,6 +784,7 @@ class EmbyFragment : Fragment() {
                 }
             }.onFailure { e ->
                 hideLoading()
+                navStack.removeLastOrNull()
                 toast(e.message ?: getString(R.string.emby_err_invalid))
             }
         }
@@ -684,13 +827,18 @@ class EmbyFragment : Fragment() {
             hideLoading()
             result.onSuccess {
                 toast(getString(R.string.emby_delete_item_ok))
-                // 从本地列表移除并返回海报墙
-                lastItems = lastItems.filterNot { it.id == item.id }
+                // 删除后详情已失效：弹出当前层，回到进入详情之前的界面
                 currentDetailItem = null
-                currentState = State.POSTERS
-                applyState()
-                posterAdapter.submitList(lastItems)
-                if (lastItems.isEmpty()) showEmpty(R.string.emby_no_items)
+                val entry = navStack.removeLastOrNull()
+                if (entry != null) {
+                    restore(entry)
+                } else {
+                    lastItems = lastItems.filterNot { it.id == item.id }
+                    currentState = State.POSTERS
+                    applyState()
+                    posterAdapter.submitList(lastItems)
+                    if (lastItems.isEmpty()) showEmpty(R.string.emby_no_items)
+                }
             }.onFailure { e ->
                 toast(e.message ?: getString(R.string.emby_err_invalid))
             }
@@ -707,57 +855,32 @@ class EmbyFragment : Fragment() {
 
     // ---- 导航 ----
 
-    /** 返回上一视图态；已处于服务器列表则交由 Activity 处理 */
+    /**
+     * 返回上一层（v2.6.0 改为显式返回栈）。
+     * 每次前进都压入当前快照，返回时弹出并原样还原——不再靠 postersFrom 猜，
+     * 因此「详情 → 演员作品墙 → 详情」这类多级跳转不会成环。
+     * 栈空且已在服务器列表时返回 false，交由 Activity 处理（退出）。
+     */
     fun goBack(): Boolean {
-        return when (currentState) {
-            State.DETAIL -> {
-                currentState = State.POSTERS
-                applyState()
-                posterAdapter.submitList(lastItems)
-                if (lastItems.isEmpty()) showEmpty(R.string.emby_no_items)
-                true
-            }
-            State.POSTERS -> when (postersFrom) {
-                PostersOrigin.PEOPLE -> {
-                    currentState = State.PEOPLE
-                    applyState()
-                    personAdapter.submitList(lastPeople)
-                    true
-                }
-                PostersOrigin.TAGS -> {
-                    currentState = State.TAGS
-                    applyState()
-                    true
-                }
-                else -> {
-                    currentState = State.LIBRARIES
-                    applyState()
-                    viewAdapter.submitList(lastViews)
-                    if (lastViews.isEmpty()) showEmpty(R.string.emby_no_items)
-                    true
-                }
-            }
-            State.PEOPLE -> {
-                currentState = State.LIBRARIES
-                applyState()
-                viewAdapter.submitList(lastViews)
-                if (lastViews.isEmpty()) showEmpty(R.string.emby_no_items)
-                true
-            }
-            State.TAGS -> {
-                currentState = State.LIBRARIES
-                applyState()
-                viewAdapter.submitList(lastViews)
-                if (lastViews.isEmpty()) showEmpty(R.string.emby_no_items)
-                true
-            }
-            State.LIBRARIES -> {
-                currentState = State.SERVERS
-                loadServers()
-                true
-            }
-            State.SERVERS -> false
+        if (currentState == State.SERVERS) return false
+
+        val entry = navStack.removeLastOrNull()
+        if (entry != null) {
+            restore(entry)
+            return true
         }
+
+        // 栈空兜底：回到媒体库
+        if (currentState == State.LIBRARIES) {
+            loadServers()
+            return true
+        }
+        postersFrom = PostersOrigin.LIBRARIES
+        currentState = State.LIBRARIES
+        applyState()
+        viewAdapter.submitList(lastViews)
+        if (lastViews.isEmpty()) showEmpty(R.string.emby_no_items)
+        return true
     }
 
     private fun navigateUp() {

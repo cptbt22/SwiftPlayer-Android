@@ -132,6 +132,17 @@
                 android:scaleType="centerInside"
                 android:contentDescription="@string/subtitle" />
 
+            <!-- 字幕搜索（v2.6.0）：迅雷字幕库 -->
+            <ImageButton
+                android:id="@+id/btn_subtitle_search"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_marginStart="4dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:src="@drawable/ic_search"
+                android:scaleType="centerInside"
+                android:contentDescription="@string/subtitle_search" />
+
             <ImageButton
                 android:id="@+id/btn_audio_track"
                 android:layout_width="36dp"

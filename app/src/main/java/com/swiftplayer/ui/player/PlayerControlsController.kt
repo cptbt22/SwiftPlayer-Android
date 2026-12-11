@@ -43,6 +43,7 @@ class PlayerControlsController(
         fun onForward10()
         fun onSpeed()
         fun onSubtitle()
+        fun onSubtitleSearch()
         fun onAudioTrack()
         fun onSpeechSubtitle()
         fun onZoom()
@@ -83,6 +84,7 @@ class PlayerControlsController(
     private val backBtn: ImageButton = root.findViewById(R.id.exo_back)
     private val speedBtn: TextView = root.findViewById(R.id.btn_speed)
     private val subtitleBtn: ImageButton = root.findViewById(R.id.btn_subtitle)
+    private val subtitleSearchBtn: ImageButton = root.findViewById(R.id.btn_subtitle_search)
     private val audioBtn: ImageButton = root.findViewById(R.id.btn_audio_track)
     private val speechBtn: ImageButton = root.findViewById(R.id.btn_speech_subtitle)
     private val zoomBtn: ImageButton = root.findViewById(R.id.btn_zoom)
@@ -155,6 +157,7 @@ class PlayerControlsController(
         forwardBtn.setOnClickListener { onInteract(); listener.onForward10() }
         speedBtn.setOnClickListener { onInteract(); listener.onSpeed() }
         subtitleBtn.setOnClickListener { onInteract(); listener.onSubtitle() }
+        subtitleSearchBtn.setOnClickListener { onInteract(); listener.onSubtitleSearch() }
         audioBtn.setOnClickListener { onInteract(); listener.onAudioTrack() }
         speechBtn.setOnClickListener { onInteract(); listener.onSpeechSubtitle() }
         zoomBtn.setOnClickListener { onInteract(); listener.onZoom() }

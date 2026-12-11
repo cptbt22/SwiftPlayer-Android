@@ -39,8 +39,8 @@ android {
         applicationId = "com.swiftplayer"
         minSdk = 24
         targetSdk = 35
-        versionCode = 17
-        versionName = "2.5.8"
+        versionCode = 18
+        versionName = "2.6.0"
     }
 
     buildTypes {
@@ -98,12 +98,6 @@ dependencies {
     // Networking (Emby)
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("com.squareup.okhttp3:okhttp-dnsoverhttps:4.12.0")
-
-    // SMB/NAS
-    implementation("com.hierynomus:smbj:0.13.0")
-
-    // LAN Discovery (mDNS/DNS-SD)
-    implementation("org.jmdns:jmdns:3.5.12")
 
     // Coroutines
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")

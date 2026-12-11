@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 彩色液态玻璃 Logo：三色光谱渐变 + 顶部高光 -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="315"
+                android:startColor="#FF9333EA"
+                android:centerColor="#FFEC4899"
+                android:endColor="#FF22D3EE"
+                android:type="linear" />
+            <corners android:radius="15dp" />
+        </shape>
+    </item>
+
+    <!-- 顶部反光 -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:startColor="#59FFFFFF"
+                android:centerColor="#00FFFFFF"
+                android:endColor="#00FFFFFF"
+                android:type="linear" />
+            <corners android:radius="15dp" />
+        </shape>
+    </item>
+
+</layer-list>

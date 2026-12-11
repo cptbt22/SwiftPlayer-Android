@@ -304,14 +304,18 @@ class EmbyApi(private val deviceId: String) {
         }
     }
 
-    /** 影片详情 */
+    /**
+     * 影片详情（v2.6.0：补 Fields=People，详情页要展示演员并可跳转演员影片）
+     */
     suspend fun getItemDetail(
         baseUrl: String,
         token: String,
         userId: String,
         itemId: String
     ): Result<EmbyItem> = withContext(Dispatchers.IO) {
-        requestJson("${normalize(baseUrl)}/Users/$userId/Items/$itemId", token).map { parseItem(it) }
+        val fields = "Overview,RunTimeTicks,ProductionYear,CommunityRating,ImageTags,UserData,People,Genres,Tags"
+        val url = "${normalize(baseUrl)}/Users/$userId/Items/$itemId?Fields=$fields"
+        requestJson(url, token).map { parseItem(it) }
     }
 
     /** PlaybackInfo（用于 Direct Play 决策 + 外挂字幕流解析） */
@@ -662,6 +666,21 @@ class EmbyApi(private val deviceId: String) {
     }
 
     companion object {
+        /**
+         * 人物头像 URL（v2.6.0）：`{base}/Items/{personId}/Images/Primary?maxWidth=..&tag=..`
+         * personId 与 imageTag 均来自影片 People 字段；无头像返回 null。
+         */
+        fun personImageUrl(
+            baseUrl: String,
+            person: EmbyPerson,
+            token: String,
+            maxWidth: Int = 200
+        ): String? {
+            val tag = person.imageTag ?: return null
+            val path = "/Items/${person.id}/Images/Primary?maxWidth=$maxWidth&tag=$tag"
+            return buildImageUrl(baseUrl, path, token)
+        }
+
         /**
          * 构造图片完整 URL（统一拼接 api_key，R7/§9）
          * @param path 相对路径，如 /Items/{id}/Images/Primary?maxWidth=300

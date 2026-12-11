@@ -1,17 +1,47 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 自适应图标前景：白色玻璃圆盘 + 彩色播放三角 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- 播放按钮三角形 -->
+
+    <!-- 外环：半透明白环，玻璃质感 -->
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M38,30 L38,78 L78,54 Z" />
-    <!-- 外圈 -->
+        android:fillColor="#33FFFFFF"
+        android:pathData="M54,54m-30,0a30,30 0,1 1,60 0a30,30 0,1 1,-60 0" />
+
+    <!-- 内圆：白色高光渐变 -->
     <path
-        android:fillColor="@android:color/transparent"
-        android:strokeColor="#FFFFFF"
-        android:strokeWidth="3"
-        android:pathData="M54,54m-28,0a28,28 0,1 1,56 0a28,28 0,1 1,-56 0" />
+        android:pathData="M54,54m-24,0a24,24 0,1 1,48 0a24,24 0,1 1,-48 0">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="30"
+                android:startY="30"
+                android:endX="78"
+                android:endY="78"
+                android:type="linear">
+                <item android:offset="0" android:color="#FFFFFFFF" />
+                <item android:offset="1" android:color="#E6FFFFFF" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- 播放三角：彩色渐变（紫→粉），与背景呼应 -->
+    <path
+        android:pathData="M48,41 L48,67 L69,54 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="48"
+                android:startY="41"
+                android:endX="69"
+                android:endY="67"
+                android:type="linear">
+                <item android:offset="0" android:color="#FF9333EA" />
+                <item android:offset="1" android:color="#FFEC4899" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
 </vector>

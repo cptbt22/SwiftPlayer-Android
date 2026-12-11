@@ -1,15 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView
+<!-- 文件夹条目：液态玻璃卡片 + 玻璃图标容器 -->
+<FrameLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginHorizontal="16dp"
-    android:layout_marginVertical="6dp"
-    app:cardBackgroundColor="@color/surface"
-    app:cardCornerRadius="16dp"
-    app:cardElevation="0dp"
-    app:rippleColor="@color/card_ripple">
+    android:layout_marginVertical="7dp"
+    android:background="@drawable/bg_glass_card"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="?attr/selectableItemBackground">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -18,11 +19,10 @@
         android:padding="14dp"
         android:gravity="center_vertical">
 
-        <!-- 图标容器：消除「裸图标」感 -->
         <FrameLayout
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:background="@drawable/bg_icon_container">
+            android:layout_width="46dp"
+            android:layout_height="46dp"
+            android:background="@drawable/bg_glass_icon">
 
             <ImageView
                 android:id="@+id/folderIcon"
@@ -30,8 +30,7 @@
                 android:layout_height="24dp"
                 android:layout_gravity="center"
                 android:src="@drawable/ic_folder"
-                android:contentDescription="@null"
-                app:tint="@color/primary" />
+                android:contentDescription="@null" />
 
         </FrameLayout>
 
@@ -66,10 +65,10 @@
             android:layout_width="20dp"
             android:layout_height="20dp"
             android:src="@drawable/ic_chevron_right"
-            android:alpha="0.25"
+            android:alpha="0.3"
             app:tint="@color/on_surface_variant"
             android:contentDescription="@null" />
 
     </LinearLayout>
 
-</com.google.android.material.card.MaterialCardView>
+</FrameLayout>

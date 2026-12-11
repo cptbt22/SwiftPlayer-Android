@@ -14,7 +14,7 @@ data class VideoItem(
     val mimeType: String = "video/*",
     val dateAdded: Long = 0,
     val thumbnailUri: Uri? = null,
-    /** v2.5.0：SMB 浏览时目录也作为条目返回，true 表示可进入的子目录 */
+    /** v2.5.0：目录也可作为条目返回，true 表示可进入的子目录 */
     val isDirectory: Boolean = false
 ) {
     val durationText: String

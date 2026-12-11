@@ -1,12 +1,8 @@
 package com.swiftplayer
 
-import android.Manifest
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
-import android.content.res.ColorStateList
 import android.net.Uri
-import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.widget.LinearLayout
@@ -22,7 +18,6 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.view.updatePadding
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayoutMediator
 import com.swiftplayer.databinding.ActivityMainBinding
 import com.swiftplayer.ui.home.MainPagerAdapter
@@ -40,21 +35,13 @@ class MainActivity : AppCompatActivity() {
         getSharedPreferences(LocalMediaFragment.PREFS_SETTINGS, Context.MODE_PRIVATE)
     }
 
-    private var pendingLanTab = false
     private var lastAccessGranted = false
 
     private val requestPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { permissions ->
-        val allGranted = permissions.values.all { it }
-        if (allGranted) {
-            binding.viewPager.post {
-                pagerAdapter.refreshAll()
-            }
-            if (pendingLanTab) {
-                pendingLanTab = false
-                binding.viewPager.currentItem = 1
-            }
+        if (permissions.values.all { it }) {
+            binding.viewPager.post { pagerAdapter.refreshAll() }
         }
     }
 
@@ -121,22 +108,15 @@ class MainActivity : AppCompatActivity() {
 
         val tabTitles = arrayOf(
             getString(R.string.tab_local),
-            getString(R.string.tab_network),
             getString(R.string.tab_emby)
         )
         val tabIcons = arrayOf(
             R.drawable.ic_tab_local,
-            R.drawable.ic_tab_lan,
             R.drawable.ic_tab_emby
         )
-        // 图标与文字共用选中状态，避免图标一直保持未选中灰色。
-        binding.tabLayout.tabIconTint = ColorStateList(
-            arrayOf(intArrayOf(android.R.attr.state_selected), intArrayOf()),
-            intArrayOf(
-                ContextCompat.getColor(this, R.color.primary),
-                ContextCompat.getColor(this, R.color.on_surface_variant)
-            )
-        )
+        // 图标本身已是彩色渐变 vector（v2.6.0 液态玻璃），不再用 tabIconTint 染色，
+        // 否则渐变会被压成单色。未选中态靠文字色与胶囊底区分。
+        binding.tabLayout.tabIconTint = null
         TabLayoutMediator(binding.tabLayout, binding.viewPager) { tab, position ->
             tab.text = tabTitles[position]
             tab.icon = ContextCompat.getDrawable(this, tabIcons[position])
@@ -146,26 +126,12 @@ class MainActivity : AppCompatActivity() {
     private fun setupBackPress() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                when (binding.viewPager.currentItem) {
-                    0 -> {
-                        val fragment = pagerAdapter.getLocalFragment()
-                        if (fragment != null && fragment.goBack()) {
-                            return
-                        }
-                    }
-                    1 -> {
-                        val fragment = pagerAdapter.getSmbFragment()
-                        if (fragment != null && fragment.goBack()) {
-                            return
-                        }
-                    }
-                    2 -> {
-                        val fragment = pagerAdapter.getEmbyFragment()
-                        if (fragment != null && fragment.goBack()) {
-                            return
-                        }
-                    }
+                val handled = when (binding.viewPager.currentItem) {
+                    0 -> pagerAdapter.getLocalFragment()?.goBack() == true
+                    1 -> pagerAdapter.getEmbyFragment()?.goBack() == true
+                    else -> false
                 }
+                if (handled) return
                 isEnabled = false
                 onBackPressedDispatcher.onBackPressed()
             }
@@ -173,16 +139,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupTabListener() {
-        binding.tabLayout.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
-            override fun onTabSelected(tab: TabLayout.Tab) {
-                if (tab.position == 1) {
-                    checkLanPermissions()
-                }
-            }
-
-            override fun onTabUnselected(tab: TabLayout.Tab) {}
-            override fun onTabReselected(tab: TabLayout.Tab) {}
-        })
+        // v2.6.0：局域网页已移除，不再有 Tab 切换触发的权限申请
     }
 
     private fun setupMenuButton() {
@@ -255,7 +212,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun showAboutDialog() {
         val message = getString(R.string.about_version, BuildConfig.VERSION_NAME) +
-                "\n\n本地 / SMB / Emby 三源统一播放器"
+                "\n\n本地 / Emby 双源播放器"
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.about_title)
             .setMessage(message)
@@ -300,29 +257,6 @@ class MainActivity : AppCompatActivity() {
             .setView(container)
             .setPositiveButton("确定", null)
             .show()
-    }
-
-    private fun checkLanPermissions() {
-        val permissions = mutableListOf<String>()
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            if (ContextCompat.checkSelfPermission(this, Manifest.permission.NEARBY_WIFI_DEVICES)
-                != PackageManager.PERMISSION_GRANTED
-            ) {
-                permissions.add(Manifest.permission.NEARBY_WIFI_DEVICES)
-            }
-        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
-                != PackageManager.PERMISSION_GRANTED
-            ) {
-                permissions.add(Manifest.permission.ACCESS_FINE_LOCATION)
-            }
-        }
-
-        if (permissions.isNotEmpty()) {
-            pendingLanTab = true
-            requestPermissionLauncher.launch(permissions.toTypedArray())
-        }
     }
 
     private fun checkPermissions() {
@@ -388,8 +322,7 @@ class MainActivity : AppCompatActivity() {
         embyToken: String = "",
         embyPlaySessionId: String = "",
         embyMediaSourceId: String = "",
-        embyResumePositionMs: Long = 0,
-        smbServer: com.swiftplayer.data.model.SmbServer? = null
+        embyResumePositionMs: Long = 0
     ) {
         val intent = Intent(this, PlayerActivity::class.java).apply {
             data = uri
@@ -414,13 +347,6 @@ class MainActivity : AppCompatActivity() {
             }
             if (embyResumePositionMs > 0) {
                 putExtra(PlayerActivity.EXTRA_RESUME_POSITION, embyResumePositionMs)
-            }
-            smbServer?.let { server ->
-                putExtra(PlayerActivity.EXTRA_SMB_ADDRESS, server.address)
-                putExtra(PlayerActivity.EXTRA_SMB_SHARE, server.shareName)
-                putExtra(PlayerActivity.EXTRA_SMB_USERNAME, server.username)
-                putExtra(PlayerActivity.EXTRA_SMB_PASSWORD, server.password)
-                putExtra(PlayerActivity.EXTRA_SMB_DOMAIN, server.domain)
             }
         }
         startActivity(intent)

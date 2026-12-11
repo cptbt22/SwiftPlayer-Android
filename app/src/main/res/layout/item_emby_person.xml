@@ -1,14 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 演员条目：玻璃卡片 + 圆形头像（带彩色玻璃环） -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="6dp"
-    android:background="@drawable/bg_emby_row"
+    android:layout_margin="5dp"
+    android:background="@drawable/bg_glass_card"
     android:clickable="true"
     android:focusable="true"
     android:foreground="?attr/selectableItemBackground"
-    android:padding="10dp">
+    android:padding="12dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -16,26 +17,48 @@
         android:gravity="center_horizontal"
         android:orientation="vertical">
 
-        <com.google.android.material.imageview.ShapeableImageView
-            android:id="@+id/personAvatar"
-            android:layout_width="64dp"
-            android:layout_height="64dp"
-            android:background="@color/poster_placeholder"
-            android:contentDescription="@null"
-            android:scaleType="centerCrop"
-            app:shapeAppearanceOverlay="@style/CircleImage" />
+        <!-- 彩色玻璃环：头像外圈，视觉重点 -->
+        <FrameLayout
+            android:layout_width="72dp"
+            android:layout_height="72dp"
+            android:background="@drawable/bg_avatar_ring">
+
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/personAvatar"
+                android:layout_width="64dp"
+                android:layout_height="64dp"
+                android:layout_gravity="center"
+                android:background="@color/poster_placeholder"
+                android:contentDescription="@null"
+                android:scaleType="centerCrop"
+                app:shapeAppearanceOverlay="@style/CircleImage" />
+
+        </FrameLayout>
 
         <TextView
             android:id="@+id/personName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="9dp"
             android:ellipsize="end"
             android:gravity="center"
             android:maxLines="2"
             android:minLines="2"
             android:textColor="@color/on_surface"
-            android:textSize="12sp" />
+            android:textSize="12sp"
+            android:fontFamily="sans-serif-medium" />
+
+        <TextView
+            android:id="@+id/personRole"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:gravity="center"
+            android:maxLines="1"
+            android:textColor="@color/on_surface_variant"
+            android:textSize="10.5sp"
+            android:visibility="gone" />
 
     </LinearLayout>
 

@@ -1,13 +1,61 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 旧版图标（pre-26）：液态玻璃光谱底 + 白色玻璃圆盘 + 彩色播放三角 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="48dp"
     android:height="48dp"
     android:viewportWidth="48"
     android:viewportHeight="48">
+
+    <!-- 光谱底 -->
+    <path android:pathData="M0,0h48v48h-48z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="0"
+                android:startY="0"
+                android:endX="48"
+                android:endY="48"
+                android:type="linear">
+                <item android:offset="0" android:color="#FF7C3AED" />
+                <item android:offset="0.5" android:color="#FFDB2777" />
+                <item android:offset="1" android:color="#FF0891B2" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- 顶部玻璃反光 -->
+    <path android:pathData="M0,0h48v24h-48z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="0"
+                android:startY="0"
+                android:endX="0"
+                android:endY="24"
+                android:type="linear">
+                <item android:offset="0" android:color="#59FFFFFF" />
+                <item android:offset="1" android:color="#00FFFFFF" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- 白色玻璃圆盘 -->
     <path
-        android:fillColor="#6750A4"
-        android:pathData="M0,0h48v48h-48z" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M18,12 L18,36 L36,24 Z" />
+        android:fillColor="#F2FFFFFF"
+        android:pathData="M24,24m-12,0a12,12 0,1 1,24 0a12,12 0,1 1,-24 0" />
+
+    <!-- 彩色播放三角 -->
+    <path android:pathData="M21,17.5 L21,30.5 L31.5,24 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="21"
+                android:startY="17.5"
+                android:endX="31.5"
+                android:endY="30.5"
+                android:type="linear">
+                <item android:offset="0" android:color="#FF9333EA" />
+                <item android:offset="1" android:color="#FFEC4899" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
 </vector>

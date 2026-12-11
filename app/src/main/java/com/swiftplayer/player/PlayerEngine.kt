@@ -15,17 +15,13 @@ import androidx.media3.exoplayer.LoadControl
 import androidx.media3.exoplayer.SeekParameters
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
-import com.swiftplayer.data.model.SmbServer
 import com.swiftplayer.data.net.DnsProvider
-import com.swiftplayer.smb.SmbConnectionProvider
-import com.swiftplayer.smb.SmbDataSource
 import okhttp3.OkHttpClient
 import java.util.concurrent.TimeUnit
 
 /**
- * 播放引擎封装
+ * 播放引擎封装（v2.6.0：移除 SMB 分支）
  * - 本地：file:// / content://
- * - 局域网：smb://（SmbDataSource 随机读取，连接复用）
  * - Emby 网络流：http(s)://，经 OkHttp 数据源（统一超时/连接池）
  */
 class PlayerEngine(private val context: Context) {
@@ -33,8 +29,6 @@ class PlayerEngine(private val context: Context) {
     private var player: ExoPlayer? = null
     private var trackSelector: DefaultTrackSelector? = null
     private var listener: Player.Listener? = null
-    private var smbServer: SmbServer? = null
-    private var smbProvider: SmbConnectionProvider? = null
 
     /**
      * 视频流与 API 共用同一套 DNS 解析（系统 DNS 优先、失败回退 DoH）。
@@ -75,7 +69,7 @@ class PlayerEngine(private val context: Context) {
         get() = player?.duration ?: 0
 
     val isPlaying: Boolean
-        get() = player?.isPlaying ?: false
+        get() = player?.isPlaying == true
 
     val playbackSpeed: Float
         get() = player?.playbackParameters?.speed ?: 1f
@@ -98,16 +92,6 @@ class PlayerEngine(private val context: Context) {
     fun setListener(listener: Player.Listener) {
         this.listener = listener
         player?.addListener(listener)
-    }
-
-    /** SMB 播放前注入服务器信息（URI 中只有共享名与路径）。 */
-    fun setSmbServer(server: SmbServer?) {
-        if (smbServer == server) return
-        smbServer = server
-        if (server == null) {
-            smbProvider?.release()
-            smbProvider = null
-        }
     }
 
     /**
@@ -133,17 +117,10 @@ class PlayerEngine(private val context: Context) {
         }
         val mediaItem = builder.build()
 
-        val factory: DataSource.Factory = when {
-            uri.scheme == "smb" -> {
-                val server = smbServer
-                    ?: throw IllegalArgumentException("SMB playback requires server credentials")
-                val provider = smbProvider ?: SmbConnectionProvider(server).also {
-                    smbProvider = it
-                }
-                SmbDataSource.Factory(provider)
-            }
-            headers.isEmpty() -> defaultDataSourceFactory
-            else -> DefaultDataSource.Factory(
+        val factory: DataSource.Factory = if (headers.isEmpty()) {
+            defaultDataSourceFactory
+        } else {
+            DefaultDataSource.Factory(
                 context,
                 OkHttpDataSource.Factory(okHttpClient).setDefaultRequestProperties(headers)
             )
@@ -152,7 +129,7 @@ class PlayerEngine(private val context: Context) {
 
         // 网络流用 CLOSEST_SYNC：seek 直接落到最近关键帧，明显降低拖动后的等待；本地保持精确 seek。
         val seekParams = when (uri.scheme) {
-            "http", "https", "smb" -> SeekParameters.CLOSEST_SYNC
+            "http", "https" -> SeekParameters.CLOSEST_SYNC
             else -> SeekParameters.EXACT
         }
 
@@ -162,6 +139,30 @@ class PlayerEngine(private val context: Context) {
             prepare()
             play()
         }
+    }
+
+    /**
+     * v2.6.0：为当前播放中的媒体追加外挂字幕（字幕搜索下载后调用）。
+     * 不重置播放位置：重建 MediaItem 时保留原 URI 与已有字幕轨，再叠加新字幕。
+     */
+    fun addSubtitle(config: MediaItem.SubtitleConfiguration) {
+        val p = player ?: return
+        val current = p.currentMediaItem ?: return
+        val existing = current.localConfiguration?.subtitleConfigurations.orEmpty()
+        if (existing.any { it.uri == config.uri }) return
+
+        val merged = existing + config
+        val builder = MediaItem.Builder()
+            .setUri(current.localConfiguration?.uri ?: return)
+            .setMediaMetadata(current.mediaMetadata)
+        if (merged.isNotEmpty()) builder.setSubtitleConfigurations(merged)
+
+        val position = p.currentPosition
+        val playWhenReady = p.playWhenReady
+        p.setMediaItem(builder.build())
+        p.prepare()
+        p.seekTo(position)
+        p.playWhenReady = playWhenReady
     }
 
     fun playPause() {
@@ -195,7 +196,5 @@ class PlayerEngine(private val context: Context) {
         player?.release()
         player = null
         trackSelector = null
-        smbProvider?.release()
-        smbProvider = null
     }
 }

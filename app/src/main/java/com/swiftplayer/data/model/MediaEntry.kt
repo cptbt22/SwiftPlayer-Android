@@ -1,16 +1,16 @@
 package com.swiftplayer.data.model
 
-/** 媒体来源类型 */
-enum class SourceType { LOCAL, SMB, EMBY }
+/** 媒体来源类型（v2.6.0：移除 SMB） */
+enum class SourceType { LOCAL, EMBY }
 
 /**
- * 三源统一媒体条目
- * 以 [sourceType] 区分 LOCAL / SMB / EMBY，承载「可导航元数据 + 可播放地址」。
+ * 统一媒体条目
+ * 以 [sourceType] 区分 LOCAL / EMBY，承载「可导航元数据 + 可播放地址」。
  */
 data class MediaEntry(
-    val id: String,                       // 唯一键：local=path / smb=uri / emby=itemId
+    val id: String,                       // 唯一键：local=path / emby=itemId
     val title: String,
-    val playUri: String,                  // file:// | smb:// | http(s)://（Emby 带 api_key）
+    val playUri: String,                  // file:// | http(s)://（Emby 带 api_key）
     val sourceType: SourceType,
     val durationMs: Long = 0L,
     val sizeBytes: Long = 0L,
